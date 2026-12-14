@@ -102,6 +102,10 @@ class Client:
     async def avvia(self, service):
         try:
             servizio = await self.ottieni_servizio(service)
+
+            if servizio["status"] != "ok":
+                return
+
             host_servizio = servizio["host"]
             port_servizio = servizio["port"]
 
@@ -113,21 +117,21 @@ class Client:
             elif service == "echo":
                 await self.echo()
 
-        except Exception as e:
-            logging.error("Errore nel recuperare il servizio")
+        except ConnectionRefusedError:
+            logging.error(f"Errore nel recuperare il servizio")
         finally:
             await self.disconnetti()
             logging.info("Server disconnesso.")
 
 async def main():
-    host = "127.0.0.1"
 
     parser = argparse.ArgumentParser()
+    parser.add_argument("-ip", "--server_ip", help="ip address", required=True)
     parser.add_argument("-p", "--port", required=True, type=int, help="Port to connect to")
     parser.add_argument("-s", "--service", required=True, help="Service needed")
     args = parser.parse_args()
 
-    client = Client(host, args.port)
+    client = Client(args.server_ip, args.port)
     await client.avvia(service=args.service)
 
 
